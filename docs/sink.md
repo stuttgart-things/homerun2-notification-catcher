@@ -235,7 +235,7 @@ are retried until the timeout.
 From a pipeline, through Dagger (the image, or `--src .` for a branch):
 
 ```bash
-dagger call -m github.com/stuttgart-things/homerun2-notification-catcher/dagger assert-card \
+dagger call -m github.com/stuttgart-things/homerun2-notification-catcher/.dagger/homerun2-notification-catcher assert-card \
   --sink-url https://notification-sink.<cluster-fqdn> --channel cluster-build-watch \
   --object-id "$OBJECT_ID" --expect-fact System=cluster-build-watch --timeout 60s
 ```
