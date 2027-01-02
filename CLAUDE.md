@@ -10,7 +10,7 @@ homerun2-notification-catcher — Go consumer for the homerun2 pipeline. Reads `
 - **Consumer**: Redis Streams via `redisqueue` (consumer groups)
 - **Library**: `homerun-library/v4` for shared types and helpers
 - **Build**: ko (`.ko.yaml`), no Dockerfile
-- **CI**: Dagger modules (`dagger/main.go`), Taskfile
+- **CI**: Dagger modules (`.dagger/homerun2-notification-catcher/main.go`), Taskfile
 - **Deploy**: KCL manifests (`kcl/`), Kustomize, Kubernetes (added in #8); sink opt-in via `config.sinkEnabled` (#54); read-only UI opt-in via `config.httpEnabled` (#22)
 - **Infra**: GitHub Actions, semantic-release, renovate
 
@@ -138,7 +138,7 @@ Branch-per-issue with PR and merge to main.
 - `internal/webui/` — shared by the sink and the UI: embedded page assets (`static/`, vendored, no CDN), `ParseBasePath`, token `Auth`
 - `internal/models/models.go` — `CaughtMessage` (homerun.Message + stream metadata); what `Dispatch` and every `Notifier.Send` take, so the `objectId` reaches the payloads (card footer, webhook `objectId` field, delivery log lines; #64)
 - `internal/models/card.go` — Adaptive Card + Power Automate envelope structs
-- `dagger/main.go` — CI functions (Lint, Build, BuildImage, ScanImage, BuildAndTestBinary, IntegrationTest, AssertCard)
+- `.dagger/homerun2-notification-catcher/main.go` — CI functions (Lint, Build, BuildImage, ScanImage, BuildAndTestBinary, IntegrationTest, AssertCard)
 - `kcl/` — *(added in #8)* KCL deployment manifests; `config.sinkEnabled` adds the sink (`<name>-sink` ServiceAccount, Deployment, Service, optional HTTPRoute + token Secret, #54); `config.catcherEnabled: false` renders it alone
 - `tests/kcl-deploy-profile.yaml` / `tests/kcl-sink-profile.yaml` — flat `config.*` profiles (Dagger KCL module, not `kcl run -Y`) for the two published kustomize bases: `…-kustomize` (catcher) and `…-sink-kustomize` (sink only)
 - `notify.example.yaml` — annotated reference config

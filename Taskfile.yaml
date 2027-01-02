@@ -21,13 +21,13 @@ vars:
     sh: basename $(pwd)
   ORGA_NAME: stuttgart-things
   GO_MODULE: github.com/{{ .ORGA_NAME }}/{{ .PROJECT }}
-  DAGGER_MODULE_DIR: ./dagger
+  DAGGER_MODULE_DIR: ./.dagger/homerun2-notification-catcher
   SOURCE_CODE_DIR: "."
   LINT_REPORT_PATH: /tmp/lint-report-{{ .PROJECT }}.txt
   TEST_REPORT_PATH: /tmp/test-report-{{ .PROJECT }}.txt
   TARGET_IMAGE_REPO: ghcr.io/{{ .ORGA_NAME }}/{{ .PROJECT }}
-  DAGGER_KCL_MODULE: github.com/stuttgart-things/dagger/kcl@v0.82.0
-  DAGGER_K8S_DEPLOY_MODULE: github.com/stuttgart-things/blueprints/kubernetes-deployment@v1.68.0
+  DAGGER_KCL_MODULE: github.com/stuttgart-things/dagger/kcl@v1.1.0
+  DAGGER_K8S_DEPLOY_MODULE: github.com/stuttgart-things/blueprints/kubernetes-deployment@v4.0.0
   KUBECONFIG_PATH: ~/.kube/movie-scripts
   DEPLOY_NAMESPACE: homerun2
   KCL_SOURCE_DIR: kcl
@@ -186,7 +186,7 @@ tasks:
   run-redis-cli:
     desc: Run Redis CLI via Dagger
     cmds:
-      - dagger call -m github.com/stuttgart-things/dagger/homerun@v0.72.0 redis-cli terminal
+      - dagger call -m github.com/stuttgart-things/dagger/homerun@v1.1.0 redis-cli terminal
 
   run-redis-as-service:
     desc: Run Redis as service via Dagger
@@ -195,18 +195,18 @@ tasks:
       PASSWORD: mypass # pragma: allowlist secret
     cmds:
       - |
-        dagger call -m github.com/stuttgart-things/dagger/homerun@v0.72.0 \
+        dagger call -m github.com/stuttgart-things/dagger/homerun@v1.1.0 \
           run-redis --port {{ .PORT }} --password "{{ .PASSWORD }}" up
 
   run-go-tests:
     desc: Run Go tests with Redis via Dagger
     cmds:
       - |
-        dagger call -m github.com/stuttgart-things/dagger/homerun@v0.72.0 \
+        dagger call -m github.com/stuttgart-things/dagger/homerun@v1.1.0 \
         run-test-with-redis \
         --source {{ .SOURCE_CODE_DIR }} \
         --test-path=. \
-        --go-Version=1.25.4 \
+        --go-version=1.25.4 \
         --progress plain -vv
 
   # === KCL Manifest Rendering ===
@@ -291,8 +291,8 @@ tasks:
           --parameters-file="{{ .PROFILE }}" \
           --address "{{ .KUSTOMIZE_OCI_REPO }}" \
           --tag "{{ .TAG }}" \
-          --user env:GITHUB_USER \
-          --password env:GITHUB_TOKEN \
+          --user env://GITHUB_USER \
+          --password env://GITHUB_TOKEN \
           --progress plain
 
         echo "OCI artifact pushed: {{ .KUSTOMIZE_OCI_REPO }}:{{ .TAG }}"
